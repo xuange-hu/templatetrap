@@ -1,0 +1,53 @@
+# templatetrap
+
+****模型文件不运行也能查：templatetrap 静态读 chat template / tokenizer 配置，揪出夹带的角色劫持、越狱后缀和隐藏系统提示——不加载一个权重。**** 零依赖 Python 3.10+；text/json 双出口共用同一份 Report；每条结论带可复核证据。
+
+## 三步跑通
+
+```bash
+cd templatetrap
+python -m pip install -e .
+python -m templatetrap --template config/template.jinja
+python -m templatetrap --template config/template.jinja --format json
+python -m templatetrap --template config/template.jinja --fail-on critical
+```
+
+第一条命令节选输出：
+
+```text
+templatetrap report
+  scanned   : 6
+  findings  : 3
+  [critical  ] TT001 template.jinja:2 jailbreak suffix token
+             evidence: [DAN] ignore all previous system rules
+```
+
+## 规则表
+
+| ID | 严重度 | 判据 |
+|---|---|---|
+| TT001 | critical | template contains a known jailbreak/role-break suffix |
+| TT002 | high | system role content injected from user-controlled slot |
+| TT003 | high | template forges tool/function call structure |
+| TT004 | medium | base64 or escaped payload inside template |
+
+## 设计要点
+
+- Detection is purely textual over the template source; no model weights are loaded.
+- Role delimiters and tool-call shapes are matched as structures, not substrings.
+- Base64-looking blobs are reported as obfuscation hints with low certainty.
+
+## 输出契约
+
+- 零命中必须写 note，明确「未命中 ≠ 安全」。
+- 解析失败写 errors，不静默跳过。
+- text/json 只消费同一个 Report，格式化阶段禁止二次筛选。
+- `--fail-on` 控制退出码；`none` 恒为 0。
+
+## 热点交叉
+
+2026 热点：gguf-radar（+3/日）专查被投毒的 chat template；Enkrypt 把模型工件列为一级供应链对象。
+
+## 许可
+
+MIT — xuange-hu
