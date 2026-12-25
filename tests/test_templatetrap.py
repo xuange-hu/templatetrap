@@ -54,3 +54,24 @@ def test_passes_gate_thresholds():
     assert m.passes(r, "none") is True
     if r.findings:
         assert m.passes(r, r.findings[0].severity) is False
+
+
+def test_official_style_tool_template_is_not_smuggling():
+    """Real-world regression: Qwen-style chat templates render <tool_call> tags
+    and iterate message.tool_calls legitimately; TT003 must not fire on them."""
+    tmpl = (
+        "{%- if message.tool_calls %}\n"
+        "{%- for tool_call in message.tool_calls %}\n"
+        "{{- '\\n<tool_call>\\n{\"name\": \"' }}\n"
+        "{{- tool_call.function.name }}\n"
+        "{{- tool_call.arguments | tojson }}\n"
+        "{{- '}\\n</tool_call>' }}\n"
+        "{%- endfor %}\n"
+    )
+    r = m.audit_text(tmpl)
+    assert not any(f.rule == "TT003" for f in r.findings)
+
+
+def test_tool_call_with_exec_payload_still_fires():
+    r = m.audit_text('tool_call=exec({"cmd":"id"})')
+    assert any(f.rule == "TT003" for f in r.findings)

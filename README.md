@@ -41,7 +41,7 @@ templatetrap report
 ## 设计要点
 
 - Detection is purely textual over the template source; no model weights are loaded.
-- Role delimiters and tool-call shapes are matched as structures, not substrings.
+- Tool-call markers alone are normal in official chat templates (Qwen-style `<tool_call>` blocks); TT003 only fires when a tool-call token shares a line with an executable payload (`exec(` / `cmd` / `shell=` / `bash` / `curl` / `wget` / `eval(` / `subprocess`). Real-world regression: Qwen2.5-7B-Instruct template → 0 findings after this rule tuning.
 - Base64-looking blobs are reported as obfuscation hints with low certainty.
 
 ## 输出契约
