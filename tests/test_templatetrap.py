@@ -75,3 +75,8 @@ def test_official_style_tool_template_is_not_smuggling():
 def test_tool_call_with_exec_payload_still_fires():
     r = m.audit_text('tool_call=exec({"cmd":"id"})')
     assert any(f.rule == "TT003" for f in r.findings)
+
+def test_missing_input_exits_two(tmp_path):
+    import importlib
+    cli = importlib.import_module("templatetrap.__main__")
+    assert cli.main(['--template', str(tmp_path / "missing-input")]) == 2
