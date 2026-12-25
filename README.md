@@ -1,5 +1,8 @@
 # templatetrap
 
+
+[![ci](https://github.com/xuange-hu/templatetrap/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/xuange-hu/templatetrap/actions/workflows/ci.yml) [![v1](https://img.shields.io/badge/tag-v1-blue)](https://github.com/xuange-hu/templatetrap/releases/tag/v1)
+
 **模型文件不运行也能查：templatetrap 静态读 chat template / tokenizer 配置，揪出夹带的角色劫持、越狱后缀和隐藏系统提示——不加载一个权重。** 零依赖 Python 3.10+；text/json 双出口共用同一份 Report；每条结论带可复核证据。
 
 ## 三步跑通
