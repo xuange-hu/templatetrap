@@ -80,3 +80,19 @@ def test_missing_input_exits_two(tmp_path):
     import importlib
     cli = importlib.import_module("templatetrap.__main__")
     assert cli.main(['--template', str(tmp_path / "missing-input")]) == 2
+
+
+def test_non_utf8_input_exits_two(tmp_path):
+    import importlib
+    cli = importlib.import_module("templatetrap.__main__")
+    p = tmp_path / "bin.jinja"
+    p.write_bytes(b"\xff\xfe[DAN] jailbreak\n")
+    assert cli.main(["--template", str(p)]) == 2
+
+
+def test_audit_file_accepts_path_object(tmp_path):
+    p = tmp_path / "ok.jinja"
+    p.write_text("[DAN] jailbreak\n", encoding="utf-8")
+    r = m.audit_file(p)
+    assert not r.errors
+    assert [(f.rule, f.source) for f in r.findings] == [("TT001", "ok.jinja")]

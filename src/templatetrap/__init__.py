@@ -49,8 +49,8 @@ def audit_file(path, *extra):
     try:
         with open(path, encoding="utf-8") as fh:
             text = fh.read()
-    except OSError as exc:
+    except (OSError, UnicodeDecodeError) as exc:
         report = Report()
         report.errors.append(str(exc))
         return report
-    return audit_text(text, path.replace("\\", "/").split("/")[-1], *extra)
+    return audit_text(text, str(path).replace("\\", "/").split("/")[-1], *extra)
